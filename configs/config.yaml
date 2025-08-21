@@ -1,0 +1,155 @@
+# 基础配置文件 - 可以提交到git
+# 敏感信息请在 config.local.yaml 中配置或使用环境变量
+
+# 服务配置
+service:
+  name: "live_processing_local"
+  host: "0.0.0.0"
+  port: 8080
+  workers: 1
+  debug: false
+
+# 监控配置
+monitor:
+  enabled: true
+  poll_interval: 30  # 轮询间隔（秒）
+  max_retries: 3
+  connect_timeout: 5
+  read_timeout: 90
+  auto_start: true
+  time_buffer_minutes: 10
+  
+# 直播间配置 (具体值在 config.local.yaml 中配置)
+# room_id: 123456
+# room_directory_name: ""
+
+# 录播文件配置
+recording:
+  # 录播文件目录
+  source_dir: "/data/recordings"
+  # 输出目录
+  output_dir: "/data/output"
+  # 文件冷却时间（秒） - 文件最后修改时间超过此值才认为录制完成
+  cooldown_time: 300
+  # 同一场直播的分段间隔（秒） - 超过此间隔认为是新的直播
+  segment_gap: 1800
+  
+# 处理配置
+processing:
+  # 音频处理
+  audio:
+    enabled: true
+    skip_if_exists: true
+    format: "mp3"
+    bitrate: "128k"
+  
+  # 弹幕处理
+  danmaku:
+    enabled: true
+    # 过滤关键词
+    skip_keywords:
+      - "统计信息"
+      - "进入直播间"
+    # 时间缓冲（秒）
+    buffer_before: 100
+    buffer_after: 100
+    
+  # 视频处理
+  video:
+    enabled: true
+    merge_segments: true
+    
+# 分析配置
+analysis:
+  # 是否跳过已存在的分析结果
+  skip_existing_analysis: true
+  
+  # 是否启用批量分析（多种参数配置）
+  enable_batch_analysis: true
+  
+  # 批量分析配置列表
+  batch_configs:
+    - description: "保守"
+      temperature: 0.0
+      top_p: 0.1
+      top_k: 40
+      # max_output_tokens: 2048
+    - description: "常规"
+      temperature: 0.7
+      top_p: 0.8
+      top_k: 40
+      # max_output_tokens: 4096
+    - description: "放飞"
+      temperature: 1.2
+      top_p: 1.0
+      top_k: 0
+      # max_output_tokens: 4096
+  
+  # 文件上传缓存配置
+  cache:
+    enabled: true
+    cache_file: "gemini_files_cache.json"
+    upload_timeout: 600  # 10分钟上传超时
+    upload_max_retries: 3
+    upload_retry_delay: 15  # 重试间隔秒数
+  
+  # Gemini配置
+  gemini:
+    enabled: true
+    model: "gemini-2.5-pro-preview-06-05"
+    max_retries: 3
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 40
+    
+  # OpenAI配置
+  openai:
+    enabled: false
+    model: "gpt-4"
+    max_retries: 3
+    
+# 缓存配置
+cache_enabled: true
+
+# 数据库配置
+database:
+  path: /data/output/processing.db
+  type: sqlite
+
+# AI分析配置
+enable_batch_analysis: true
+skip_existing_analysis: true
+gemini_model: gemini-2.5-pro-preview-06-05
+openai_model: openai/gpt-4.1
+
+# 日志配置
+logging:
+  console:
+    enabled: true
+  file:
+    backup_count: 5
+    enabled: true
+    max_size: 10MB
+    path: /data/logs/app.log
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+  level: INFO
+
+# 报告配置
+report:
+  # 生成Markdown报告
+  markdown:
+    enabled: true
+    template: "default"
+    
+  # 飞书文档
+  feishu:
+    enabled: true
+    # 敏感信息请在 config.local.yaml 中配置
+    
+# 飞书上传开关
+enable_feishu_upload: true
+
+# 限流配置
+rate_limit:
+  enabled: true
+  requests_per_minute: 60 

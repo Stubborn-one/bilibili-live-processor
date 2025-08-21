@@ -1,0 +1,42 @@
+# 本地配置文件示例 - 包含敏感信息
+# 复制为 config.local.yaml 并填入实际值
+# 此文件不应提交到git仓库
+
+# API密钥配置
+api_keys:
+  # Gemini API密钥
+  gemini_api_key: "your-gemini-api-key-here"
+  
+  # OpenAI API密钥  
+  openai_api_key: "your-openai-api-key-here"
+  openai_base_url: "https://api.openai.com/v1"
+  
+  # 飞书应用凭证
+  feishu_app_id: "your-feishu-app-id"
+  feishu_app_secret: "your-feishu-app-secret"
+  feishu_space_id: "your-space-id"
+  feishu_parent_node: "your-parent-node-id"
+  
+# 代理配置
+proxy:
+  http_proxy: "http://your-proxy:port"
+  https_proxy: "http://your-proxy:port"
+  
+# 数据库配置（如果使用MySQL/PostgreSQL）
+database:
+  type: "mysql"
+  host: "localhost"
+  port: 3306
+  username: "your-username"
+  password: "your-password"
+  database: "live_processing"
+  
+# 房间配置
+room_id: 123456
+room_directory_name: "123456-房间名称"
+
+# 覆盖基础配置
+# 可以覆盖 config.yaml 中的任何配置项
+recording:
+  # 实际的录播文件路径
+  source_dir: "/mnt/hdd/record/bililive-recorder/123456-房间名称" 

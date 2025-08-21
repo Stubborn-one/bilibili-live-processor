@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  live-processor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: live_processing_local
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # 录播文件父目录（只读，包含所有直播间）
+      - /mnt/hdd/record/bililive-recorder:/data/recordings:ro
+      # 输出目录到HDD（空间更大）
+      - /mnt/hdd/record/live-processing-output:/data/output
+      # 日志目录
+      - /data/volumes/live_processing/logs:/data/logs
+      # 配置文件目录（可写，允许运行时修改）
+      - /data/volumes/live_processing/configs:/app/configs
+    environment:
+      # 基础配置
+      - TZ=Asia/Shanghai
+      - PYTHONUNBUFFERED=1
+      
+      # 服务配置
+      - PORT=8080
+      - DEBUG=false
+      
+      # 直播间配置（可通过环境变量覆盖）
+      - ROOM_ID=${ROOM_ID:-123456}
+      - ROOM_DIRECTORY_NAME=${ROOM_DIRECTORY_NAME:-}
+      
+      # 文件路径配置（容器内路径，无需外部依赖）
+      - RECORDINGS_DIR=/data/recordings
+      - OUTPUT_DIR=/data/output
+      - RECORDING_COOLDOWN=${RECORDING_COOLDOWN:-300}
+      
+      # AI模型配置
+      - GEMINI_MODEL=${GEMINI_MODEL:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-openai/gpt-4.1}
+      
+      # API密钥（通过config.local.yaml配置，不在此处硬编码）
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      
+      # 飞书配置（可选）
+      - FEISHU_APP_ID=${FEISHU_APP_ID:-}
+      - FEISHU_APP_SECRET=${FEISHU_APP_SECRET:-}
+      
+      # 代理配置（通过config.local.yaml配置）
+      - HTTP_PROXY=${HTTP_PROXY:-}
+      - HTTPS_PROXY=${HTTPS_PROXY:-}
+      - NO_PROXY=localhost,127.0.0.1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - live-processing
+
+networks:
+  live-processing:
+    driver: bridge 
